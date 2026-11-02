@@ -25,29 +25,16 @@ export const useScannerStore = create<ScannerStore>((set) => ({
   message: "",
   isProcessing: false,
 
-  setBarcode: (barcode) =>
-    set({
-      barcode,
-    }),
+  setBarcode: (barcode) => set({barcode}),
+  setMessage: (message) => set({message}),
+  clearBarcode: () => set({barcode: ""}),
+  clearMessage: () => set({message: ""}),
 
-  setMessage: (message) =>
-    set({
-      message,
-    }),
-
-  clearBarcode: () =>
-    set({
-      barcode: "",
-    }),
-
-  clearMessage: () =>
-    set({
-      message: "",
-    }),
 
   scanParent: async () => {
   const barcode = useScannerStore.getState().barcode;
-
+  
+  set({isProcessing: true})
   try {
     const response = await getAssemblyByParentBarcode(barcode);
     const assembly = response.data;
@@ -65,13 +52,15 @@ export const useScannerStore = create<ScannerStore>((set) => ({
     console.log("product: ",product)
     
     console.log("Assembly response:", response);
-    const { setCurrentAssembly, setScannedParts, setProduct } = useAssemblyStore.getState();
+    const { setCurrentAssembly, setScannedParts, setProduct, setIsCompleted } = useAssemblyStore.getState();
+
     setCurrentAssembly(assembly);
     setScannedParts([]);
-    setProduct(product)
+    setProduct(product);
+    setIsCompleted(false);
     set({
       barcode: "",
-      message: "",
+      message: `Active Assembly ${assembly.assemblyNumber}`,
     });
 
   } catch (error) {
@@ -80,6 +69,10 @@ export const useScannerStore = create<ScannerStore>((set) => ({
       message: "Unable to find assembly",
       barcode: "",
     });
+  } finally {
+    set({
+      isProcessing: false
+    })
   }
 },
 
@@ -91,6 +84,7 @@ scanChild: async () => {
     setCurrentAssembly,
     setScannedParts,
     setIsCompleted,
+    addCompletedAssembly,
   } = useAssemblyStore.getState();
 
   if (!currentAssembly) {
@@ -111,14 +105,21 @@ scanChild: async () => {
     const assembly = response.data.assembly;
 
     setCurrentAssembly(assembly);
-    setScannedParts(assembly.children);
+    setScannedParts(assembly.children || []);
     set({barcode: ""})
 
     if(assembly.status === "COMPLETE"){
       setIsCompleted(true);
-      set({message: "Assembly completed successfully"})
+      addCompletedAssembly({
+        assemblyNumber: assembly.assemblyNumber,
+        parentBarcode: assembly.parentBarcode,
+        productCode: assembly.productCode,
+        parts: assembly.children ,
+        completedAt: new Date().toISOString()
+      })
+      set({message: `Assembly ${assembly.assemblyNumber} completed successfully`})
     }else{
-      set({message: "Part added successfully"})
+      set({message: "Components added successfully"})
     }
 
   } catch (error) {

@@ -38,8 +38,8 @@ function Scanner() {
         Scan Barcode
       </label>
 
-      <div>Barcode scanner view</div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-1 sm:gap-2">
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2  gap-1 sm:gap-2">
 
         <input
           type="text"
@@ -49,7 +49,7 @@ function Scanner() {
           }
           placeholder="Scan or enter barcode"
           autoFocus
-          className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="min-w-0  rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
 
         <button

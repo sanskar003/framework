@@ -1,11 +1,9 @@
-import { Link } from "react-router-dom"
-import { parents, parts } from "../data/mockPart"
+import { parts } from "../data/mockPart"
 import { useEffect } from "react"
 import { useAssemblyStore } from "../store/assemblyStore";
 import { useScannerStore } from "../store/scannerStore";
 import AssemblyView from "../components/AssemblyView";
 import Scanner from "../components/Scanner";
-import { getProductByProductCode } from "../services/api";
 
 
 export type completedAssembly = {
@@ -49,6 +47,10 @@ const setIsCompleted = useAssemblyStore(
   (state) => state.setIsCompleted
 )
 
+const clearCurrentSession = useAssemblyStore(
+  (state) => state.clearCurrentSession
+)
+
 
   useEffect(() => {
   if (!isCompleted) return;
@@ -58,6 +60,7 @@ const setIsCompleted = useAssemblyStore(
     setCurrentAssembly(null);
     setScannedParts([]);
 
+    clearCurrentSession();
     clearBarcode();
     clearMessage();
   }, 3000);
@@ -73,7 +76,7 @@ const setIsCompleted = useAssemblyStore(
     <div className="flex h-full flex-col">
 
       {/* HEADER */}
-      <header className="flex justify-between h-16 shrink-0 items-center border-b bg-white px-6">
+      {/* <header className="flex justify-between h-16 shrink-0 items-center border-b bg-white px-6">
         <div>
           <h1 className="text-xl font-bold text-slate-900">
             Assembly Tracker
@@ -105,18 +108,18 @@ const setIsCompleted = useAssemblyStore(
                 Product Upload
             </Link>
         </div>
-      </header>
+      </header> */}
 
 
       {/* MAIN CONTENT */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 sm:grid-cols-2  gap-4 p-4">
+      <div className="grid min-h-0 flex-1 grid-cols-1 sm:grid-cols-2 gap-4 p-4">
 
         {/* LEFT - PRODUCT */}
         <AssemblyView parts={parts}/>
 
 
         {/* RIGHT - SCAN */}
-        <section className="flex min-h-fit flex-col rounded-2xl bg-white p-5 shadow-sm">
+        <section className="flex max-h-fit flex-col rounded-2xl bg-white p-5 shadow-sm">
 
           <h2 className="mb-4 text-lg font-semibold text-slate-900">
             Scan Station

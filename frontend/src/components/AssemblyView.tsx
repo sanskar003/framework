@@ -29,7 +29,6 @@ export default function AssemblyView({
   )
   const requiredPartType = productImages?.requiredPartTypes ?? [];
 
-  console.log(productImages)
 
   const mainFrameImage = productImages?.images.find(
     image => image.imageType === "MAIN_FRAME"
@@ -38,19 +37,19 @@ export default function AssemblyView({
   return (
     <section className="min-w-0 flex-1">
 
-      <div className="mb-4">
+      <div className="mb-4 flex justify-between items-center rounded-lg px-2 py-1 bg-white">
         <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
           Product
         </p>
 
-        <h1 className="text-xl font-bold text-slate-900">
+        <h1 className="text-xl  font-bold text-slate-900">
           Remote Control V1
-        </h1>
-
         <p className="text-xs text-slate-500">
           Assembly:{" "}
           {currentAssembly?.assemblyNumber ?? "Waiting"}
         </p>
+        </h1>
+
       </div>
 
       <div className="mb-4 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">

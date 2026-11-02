@@ -49,30 +49,28 @@ export const productImageController = async (
 }
 
 export const productImagesController = async (
-    req: Request<{productCode: string}>,
+    req: Request<{ productCode: string }>,
     res: Response,
     next: NextFunction
 ) => {
     try {
-        if (!req.files) {
+        if (!req.files || (Array.isArray(req.files) && req.files.length === 0)) {
             throw new Error("Images are required");
         }
 
         const productCode = req.params.productCode;
 
-        const result = await uploadProductImagesService(
-            productCode,
-            req.files as { [fieldname: string]: Express.Multer.File[] }
-        );
+        // FIXED: Since we use upload.any(), typecast req.files as a flat Multer File array
+        const filesArray = req.files as Express.Multer.File[];
 
+        const result = await uploadProductImagesService(productCode, filesArray);
 
         let statusCode = 200, success = true, message = "All images uploaded successfully";
-        if(result.uploaded.length === 0){
+        if (result.uploaded.length === 0) {
             statusCode = 409;
             success = false;
             message = "No images were uploaded";
-        }
-        else if(result.failed.length > 0){
+        } else if (result.failed.length > 0) {
             statusCode = 207;
             success = false;
             message = "Some images could not be uploaded";
@@ -84,9 +82,9 @@ export const productImagesController = async (
             productCode,
             uploaded: result.uploaded,
             failed: result.failed
-        })
+        });
     } catch (error) {
-        console.log(error)
-        next(error)
+        console.log(error);
+        next(error);
     }
-}
+};

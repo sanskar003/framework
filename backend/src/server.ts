@@ -5,6 +5,8 @@ import connectDB from "./config/db";
 import product from "./routes/productRoutes"
 import part from "./routes/partRoutes"
 import assembly from "./routes/assemblyRoutes"
+import authRoute from "./routes/authRoutes"
+import adminRoutes from "./routes/adminRoutes"
 import { errorHandler } from "./middleware/errorHandler";
 
 
@@ -23,6 +25,12 @@ app.get("/", (req, res) => {
 app.use("/api/", product)
 app.use("/api/", part)
 app.use("/api/", assembly)
+
+//auth
+app.use("/auth/", authRoute)
+
+//admin
+app.use("/admin/", adminRoutes)
 
 //ERROR HANDLER MIDDLEWARE
 app.use(errorHandler)

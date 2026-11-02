@@ -1,3 +1,5 @@
+import type { IUserData, IUserDataLogin } from "../types/auth";
+
 export const getAssemblyByParentBarcode = async (parentBarcode: string) => {
     try {
         const response = await fetch(
@@ -61,18 +63,23 @@ export const getProductByProductCode = async (productCode: string) => {
     }
 }
 
-export const uploadProductImage = async (
+
+export const uploadBulkProductImage = async (
     productCode: string,
-    imageType: string,
-    image: File
+    imageRecord: Record<string, File | null>
 ) => {
     try {
         const formData = new FormData();
-        formData.append("image", image);
-        formData.append("imageType", imageType);
+
+        //dynamic append selected file using there type name as keys
+        Object.entries(imageRecord).forEach(([imageType, file]) => {
+            if(file){
+                formData.append(imageType, file)
+            }
+        })
         
         const response = await fetch(
-            `https://congenial-lamp-g4r7p5xvwg5x2v6w5-5000.app.github.dev/api/product/${productCode}/image`, {
+            `https://congenial-lamp-g4r7p5xvwg5x2v6w5-5000.app.github.dev/api/product/${productCode}/images`, {
             method: "POST",
             body: formData
         }
@@ -88,3 +95,106 @@ export const uploadProductImage = async (
         throw error;
     }
 }
+
+
+export const register = async (userData: IUserData) => {
+    try {
+        const response = await fetch(
+            `https://congenial-lamp-g4r7p5xvwg5x2v6w5-5000.app.github.dev/auth/register`,{
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(userData)
+            }
+        )
+        const data = await response.json();
+        
+        if (!response.ok) {
+            // 🟢 Extract Zod error arrays correctly
+            if (data.errors && data.errors.password && data.errors.password.length > 0) {
+                throw new Error(data.errors.password[0]);
+            }
+            if (data.errors && data.errors.email && data.errors.email.length > 0) {
+                throw new Error(data.errors.email[0]);
+            }
+            if (data.errors && data.errors.username && data.errors.username.length > 0) {
+                throw new Error(data.errors.username[0]);
+            }
+            
+            // Fallback for general errors stringified by backend
+            throw new Error(data.message || data.error || "Registration failed");
+        }
+
+        // 🟢 FIX: Return the already parsed data object instead of reading response stream again
+        return data;
+    } catch (error) {
+        console.log("Error :", error);
+        throw error;
+    }
+}
+
+
+export interface ILoginResponse {
+    message: string;
+    token: string;
+    user: {
+        username: string;
+        role: "operator" | "supervisor" | "admin";
+    }
+}
+export const login = async (userData: IUserDataLogin): Promise<ILoginResponse> => {
+    try {
+        const response = await fetch(
+            `https://congenial-lamp-g4r7p5xvwg5x2v6w5-5000.app.github.dev/auth/login`,{
+                method: "POST",
+                headers: {
+                    "Content-Type" : "application/json"
+                },
+                body: JSON.stringify(userData)
+            }
+        )
+
+        const data = await response.json()
+        
+         if (!response.ok) {
+            // Throw the exact error message string your backend sent back
+            throw new Error(data.error || "Invalid username or password");
+        }
+
+        return data;
+    } catch (error) {
+        console.log("Error: ", error)
+        throw error;
+    }
+}
+
+
+export const getAdminAssemblyDashboard = async () => {
+    try {
+        const token = localStorage.getItem("token"); // Pull authentication token
+
+        const response = await fetch(
+            `https://congenial-lamp-g4r7p5xvwg5x2v6w5-5000.app.github.dev/admin/adminassemblydashboard`,
+            {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || "Failed to load live database summaries.");
+        }
+        
+        const data = await response.json();
+        return data; // Returns your { success: true, data: ... } packet
+
+    } catch (error) {
+        console.log("Error :", error);
+        throw error;
+    }
+};

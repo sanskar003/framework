@@ -10,7 +10,7 @@ export type CompletedAssembly = {
   parentBarcode: string;
   productCode: string;
   parts: Part[];
-  completedAt: Date;
+  completedAt: string;
 };
 
 interface AssemblyStore {
@@ -22,16 +22,11 @@ interface AssemblyStore {
   product: Product | null;
 
   setCurrentAssembly: (assembly: Assembly | null) => void;
-
-  setScannedParts: (
-    parts: Part[] | ((currentParts: Part[]) => Part[])
-  ) => void;
-
+  setScannedParts: (parts: Part[] | ((currentParts: Part[]) => Part[])) => void;
   setIsCompleted: (value: boolean) => void;
-
   addCompletedAssembly: (assembly: CompletedAssembly) => void;
-
   setProduct: (product: Product | null) => void;
+  clearCurrentSession: () => void;
 }
 
 
@@ -72,7 +67,14 @@ export const useAssemblyStore = create<AssemblyStore>()(
         })),
 
       setProduct: (product) =>
-        set({ product })
+        set({ product }),
+
+      clearCurrentSession: () => set({
+        currentAssembly: null,
+        scannedParts: [],
+        isCompleted: false,
+        product: null,
+      })  
 
     }), { name: "assembly-tracker-storage" }
   )

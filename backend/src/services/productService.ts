@@ -44,7 +44,7 @@ export const uplodeProductImageService = async (
 
 export const uploadProductImagesService = async (
     productCode: string,
-    files: { [fieldname: string]: Express.Multer.File[] }
+    files: Express.Multer.File[] // FIXED: Accept a dynamic flat array instead of an object map
 ) => {
     const product = await Product.findOne({ productCode });
     if (!product) {
@@ -54,19 +54,21 @@ export const uploadProductImagesService = async (
     const uploaded = [];
     const failed = [];
 
-    for (const imageType in files) {
-        const file = files[imageType][0];
+    // FIXED: Loop over the array directly to read dynamic form keys automatically
+    for (const file of files) {
+        const imageType = file.fieldname; // e.g., "MAIN_FRAME", "BUTTON_LAYER"
 
+        // Check if an image of this type already exists in the product database array
         const alreadyExist = product.images.some(
             (image: IProductImage) => image.imageType === imageType
-        )
+        );
 
         if (alreadyExist) {
             failed.push({
                 imageType,
-                code: "IMAGEA_ALREADY_EXISTS",
+                code: "IMAGE_ALREADY_EXISTS",
                 message: "Image already exists"
-            })
+            });
             continue;
         }
 
@@ -74,31 +76,34 @@ export const uploadProductImagesService = async (
             const result = await uploadToCloudinary(
                 file.buffer,
                 `assembly-tracker/products/${productCode}`
-            )
+            );
 
             product.images.push({
                 imageType,
                 imageUrl: result.secure_url,
                 publicId: result.public_id
-            })
+            });
 
             uploaded.push({
                 imageType,
                 imageUrl: result.secure_url,
                 publicId: result.public_id
-            })
+            });
         } catch (error) {
             console.log(`Failed to upload ${imageType}:`, error);
 
             failed.push({
                 imageType,
                 code: "IMAGE_UPLOAD_FAILED",
-                message: "image Upload failed",
+                message: "Image Upload failed",
             });
         }
-
     }
-    await product.save();
+    
+    // Save to database only if any updates occurred successfully
+    if (uploaded.length > 0) {
+        await product.save();
+    }
 
     return { uploaded, failed };
-}
+};
