@@ -9,6 +9,7 @@ import Profile from "./components/Profile";
 import AdminPanel from "./components/AdminPanel";
 import HasAccess from "./components/HasAccess";
 import AdminAssembliesDashboard from "./components/AdminAssembliesDashboard";
+import AdminUsersDashbaord from "./components/AdminUsersDashboard";
 
 
 export default function App(){
@@ -35,6 +36,7 @@ export default function App(){
           <Route path="/upload" element={ <ProductImageUpload/> }/>
           <Route path="/adminpanel" element={ <AdminPanel/> }/>
           <Route path="admin-assembly-dashboard" element={ <AdminAssembliesDashboard/> }/>
+          <Route path="admin-users-dashboard" element={ <AdminUsersDashbaord/> } />
         </Route>
         
       </Routes>

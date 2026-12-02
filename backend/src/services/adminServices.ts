@@ -1,3 +1,4 @@
+import { json } from "zod";
 import Assembly from "../models/Assembly";
 import Product from "../models/Product";
 import User from "../models/User";
@@ -48,3 +49,59 @@ export const adminAssemblyDashboardService = async () => {
         recentAssemblies
     };
 };
+
+
+export const adminUserDashboardService = async () => {
+    const users = await User.find().select("-password").sort({ createdAt: -1 }).lean();
+    const roleCount = {
+        totalUsers: users.length,
+        admin: 0,
+        supervisor: 0,
+        operator: 0
+    }
+
+    users.forEach((user) => {
+        if(user.role in roleCount){
+            roleCount[user.role]++
+        }
+    })
+
+    return {metrics: roleCount, users}
+} 
+
+export const modifyUserRoleService = async(
+    userId: string, 
+    newRole: "operator" | "supervisor" | "admin"
+) => {
+    const allowedRoles = ["operator", "supervisor", "admin"];
+    if(!allowedRoles.includes(newRole)){
+        throw new Error("Invalid role specified");
+    }
+
+    const user = await User.findById(userId);
+    if(!user){
+        throw new Error("User not found")
+    }
+
+    if (user.role === "admin") {
+        throw new Error("Cannot change an Admin's role!");
+    }
+
+    user.role = newRole;
+    await user.save();
+
+    const userObject = user.toObject();
+    delete (userObject as any).password;
+
+    return userObject;
+}
+
+export const deleteUserService = async (userId: string) => {
+    if(!userId){
+        throw new Error("userId and userRole required")
+    }
+
+    const deletedUser = await User.findByIdAndDelete(userId);
+
+    return !!deletedUser;
+}

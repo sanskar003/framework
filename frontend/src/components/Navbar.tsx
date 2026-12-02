@@ -55,7 +55,7 @@ export default function Navbar() {
         >
             {isOpen ? (
               // X (Close) Icon
-              <img className="w-6 h-6 " src="/assets/close.png" alt="X" />
+              <img className="w-6 h-6" src="/assets/close.png" alt="X" />
             ) : (
               // Hamburger Icon
               <img className="w-6 h-6" src="/assets/menu.png" alt="menu" />
